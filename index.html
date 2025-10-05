@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bias Mirror — Virtual Installation</title>
+    <meta
+      name="description"
+      content="An interactive smart mirror that visualises AI answers against collective human voices."
+    />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Icons / Social (optional) -->
+    <link rel="icon" href="/assets/favicon.ico" />
+    <meta property="og:title" content="Bias Mirror — Virtual Installation" />
+    <meta
+      property="og:description"
+      content="An interactive smart mirror that visualises AI bias vs human answers."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/assets/og-image.jpg" />
+
+    <!-- CSS -->
+    <link rel="preload" href="reset.css" as="style" />
+    <link rel="stylesheet" href="reset.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript">
+        This experience uses JavaScript for interaction. Please enable
+        JavaScript to continue.
+      </div>
+    </noscript>
+
+    <!-- ======================== -->
+    <!--   AUDIO CONSENT OVERLAY  -->
+    <!-- ======================== -->
+    <div
+      id="audio-consent"
+      class="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audio-consent-title"
+      hidden
+    >
+      <div class="overlay__card">
+        <h1 id="audio-consent-title">Heads‑up: This site plays audio</h1>
+        <p>
+          After closing this notice, background music may start. You can choose
+          to begin muted and unmute anytime.
+        </p>
+        <div class="overlay__actions">
+          <button id="btn-start-muted" class="btn btn--secondary" type="button">
+            Start Muted
+          </button>
+          <button id="btn-accept-audio" class="btn btn--primary" type="button">
+            Accept & Continue
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent UI: mute toggle & simple level indicator (wired later) -->
+    <div class="system-bar" aria-live="polite">
+      <button
+        id="mute-toggle"
+        class="btn btn--icon"
+        aria-pressed="false"
+        aria-label="Toggle sound"
+      >
+        <span class="icon" aria-hidden="true">🔇</span>
+        <span class="sr-only">Toggle sound</span>
+      </button>
+      <div class="level-meter" aria-hidden="true">
+        <span class="level-meter__bar" data-level="bg"></span>
+        <span class="level-meter__bar" data-level="ui"></span>
+      </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--   INTRO "SCROLL = ZOOM" SCENE (locks viewport until released)  -->
+    <!-- ============================================================= -->
+    <div
+      id="zoom-scene"
+      class="zoom-scene"
+      aria-label="Zoom approach to the mirror"
+    >
+      <!-- Title card / Instructions -->
+      <header
+        id="landing"
+        class="section section--landing"
+        aria-label="Landing"
+      >
+        <div class="landing__inner">
+          <h1 class="title">Bias Mirror</h1>
+          <p class="tagline">
+            An interactive reflection on AI answers and collective human voices.
+          </p>
+          <p class="intro-copy">
+            Use your mouse wheel or trackpad to <strong>scroll</strong>. Instead
+            of moving down, you’ll <strong>zoom in</strong> toward the mirror.
+            When you’re close enough, the page will continue as normal.
+          </p>
+          <div class="scroll-hint" aria-hidden="true">Scroll to approach ▸</div>
+        </div>
+      </header>
+
+      <!-- Mirror experience (revealed as you zoom) -->
+      <main
+        id="experience"
+        class="section section--mirror"
+        aria-label="Mirror experience"
+      >
+        <div class="mirror-wrap">
+          <div class="mirror-frame" role="img" aria-label="Interactive mirror">
+            <div class="mirror-glass" id="mirror-glass" aria-live="polite">
+              <!-- Question selector -->
+              <nav class="question-nav" aria-label="Preset questions">
+                <ul class="question-list" id="question-list"></ul>
+              </nav>
+
+              <!-- AI Answer area -->
+              <section class="ai-answer" aria-labelledby="ai-answer-title">
+                <h2 id="ai-answer-title" class="sr-only">AI Answer</h2>
+                <p id="ai-text" class="ai-text" data-state="idle">
+                  Select a question to begin.
+                </p>
+                <div id="ai-glow" class="ai-glow" aria-hidden="true"></div>
+              </section>
+
+              <!-- QR + Human responses preview -->
+              <section class="collective" aria-labelledby="collective-title">
+                <h2 id="collective-title" class="sr-only">
+                  Collective human responses
+                </h2>
+                <div class="qr-and-copy">
+                  <div class="qr" aria-label="QR code to contribute an answer">
+                    <canvas
+                      id="qr-canvas"
+                      width="140"
+                      height="140"
+                      aria-hidden="true"
+                    ></canvas>
+                  </div>
+                  <div class="qr-copy">
+                    <p>
+                      Scan to add your answer. Labels only: <em>age band</em>,
+                      <em>gender</em>, <em>job sector</em>.
+                    </p>
+                  </div>
+                </div>
+                <div
+                  id="human-stream"
+                  class="human-stream"
+                  aria-live="polite"
+                  aria-busy="false"
+                ></div>
+              </section>
+            </div>
+            <!-- /mirror-glass -->
+          </div>
+          <!-- /mirror-frame -->
+        </div>
+        <!-- /mirror-wrap -->
+      </main>
+    </div>
+    <!-- /zoom-scene -->
+
+    <!-- ======================== -->
+    <!--         MAKING OF        -->
+    <!-- ======================== -->
+    <section
+      id="making-of"
+      class="section section--making"
+      aria-label="Making of and bias types"
+    >
+      <div class="container">
+        <h2>Making Of</h2>
+        <p>
+          This prototype simulates how AI answers can be reductive while human
+          voices are diverse. Below are the bias lenses used.
+        </p>
+        <div class="bias-grid" role="list">
+          <article class="bias-card" role="listitem">
+            <h3>Anchoring</h3>
+            <p>
+              The first answer frames our thinking, making later inputs feel
+              secondary.
+            </p>
+          </article>
+          <article class="bias-card" role="listitem">
+            <h3>Automation</h3>
+            <p>
+              We trust automated outputs more than we should, even when they’re
+              thin.
+            </p>
+          </article>
+          <article class="bias-card" role="listitem">
+            <h3>Framing</h3>
+            <p>
+              How a question is asked changes the meaning of the answer we
+              accept.
+            </p>
+          </article>
+          <article class="bias-card" role="listitem">
+            <h3>Representation</h3>
+            <p>
+              Who is (and isn’t) represented shapes what we think is “normal.”
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== -->
+    <!--          CREDITS         -->
+    <!-- ======================== -->
+    <footer
+      id="credits"
+      class="section section--credits"
+      aria-label="Credits and safety notes"
+    >
+      <div class="container">
+        <h2>Credits & Safety</h2>
+        <ul class="credits-list">
+          <li>
+            Concept & Design: <span class="credit-name">Fatta Liyanto</span>
+          </li>
+          <li>Development: <span class="credit-name">Fatta Liyanto</span></li>
+          <li>Thanks to: participants who shared responses anonymously.</li>
+        </ul>
+        <p class="safety-note">
+          Safety: preset questions avoid sensitive topics; contributions are
+          anonymous and ephemeral; no tracking; content is prewritten for this
+          demo.
+        </p>
+      </div>
+    </footer>
+
+    <!-- ======================== -->
+    <!--         TEMPLATES        -->
+    <!-- ======================== -->
+    <template id="tpl-question">
+      <li><button class="question-pill" type="button"></button></li>
+    </template>
+    <template id="tpl-human">
+      <div class="human-chip" data-age="" data-gender="" data-job="">
+        <blockquote class="human-text"></blockquote>
+        <div class="human-meta" aria-hidden="true"></div>
+      </div>
+    </template>
+
+    <!-- Scripts -->
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="script.js" defer></script>
+  </body>
+</html>
